@@ -151,6 +151,18 @@ with HandLandmarker.create_from_options(options) as landmarker:
             thickness,
         )
 
+        # --- BANNER DE ESCALA (esquina inferior izquierda) ---
+        escala_label = f"Escala: {CHROMATIC[tonic_index]} mayor  ([ ] cambia)"
+        cv2.putText(
+            frame,
+            escala_label,
+            (20, h - 20),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            (0, 255, 255),
+            2,
+        )
+
         cv2.imshow("Hand Tracking Stream - Gestos Musicales", frame)
 
         key = cv2.waitKey(1) & 0xFF
