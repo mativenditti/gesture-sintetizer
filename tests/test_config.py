@@ -1,4 +1,10 @@
-from config import NOTES, ROMAN_DEGREES, get_chord, get_chord_semitones
+from config import (
+    NOTES,
+    ROMAN_DEGREES,
+    get_chord,
+    get_chord_semitones,
+    get_altered_semitones,
+)
 
 
 def test_c_major_all_degrees():
@@ -70,3 +76,49 @@ def test_chord_semitones_g_major():
 
 def test_chord_semitones_unknown_degree_returns_none():
     assert get_chord_semitones("C", "VIII") is None
+
+
+NO_ALT = {"septima": False, "menor": False, "octava_abajo": False}
+
+
+def test_altered_semitones_no_alterations_matches_base():
+    assert get_altered_semitones("C", "I", NO_ALT) == get_chord_semitones("C", "I")
+    assert get_altered_semitones("C", "II", NO_ALT) == get_chord_semitones("C", "II")
+
+
+def test_altered_semitones_seventh_by_quality():
+    # C mayor I (mayor) -> séptima mayor +11
+    assert get_altered_semitones(
+        "C", "I", {"septima": True, "menor": False, "octava_abajo": False}
+    ) == [0, 4, 7, 11]
+    # C mayor II (Dm, menor) -> séptima menor +10
+    assert get_altered_semitones(
+        "C", "II", {"septima": True, "menor": False, "octava_abajo": False}
+    ) == [2, 5, 9, 12]
+    # C mayor VII (Bdim) -> séptima disminuida +9
+    assert get_altered_semitones(
+        "C", "VII", {"septima": True, "menor": False, "octava_abajo": False}
+    ) == [11, 14, 17, 20]
+
+
+def test_altered_semitones_forced_minor():
+    assert get_altered_semitones(
+        "C", "I", {"septima": False, "menor": True, "octava_abajo": False}
+    ) == [0, 3, 7]
+
+
+def test_altered_semitones_octave_down():
+    assert get_altered_semitones(
+        "C", "I", {"septima": False, "menor": False, "octava_abajo": True}
+    ) == [-12, -8, -5]
+
+
+def test_altered_semitones_minor_plus_seventh_uses_forced_quality():
+    # menor forzado -> séptima menor (+10), no la mayor del grado I
+    assert get_altered_semitones(
+        "C", "I", {"septima": True, "menor": True, "octava_abajo": False}
+    ) == [0, 3, 7, 10]
+
+
+def test_altered_semitones_unknown_degree_returns_none():
+    assert get_altered_semitones("C", "VIII", NO_ALT) is None

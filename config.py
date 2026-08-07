@@ -70,3 +70,34 @@ def get_chord_semitones(tonic, degree):
     root_index = (CHROMATIC.index(tonic) + MAJOR_STEPS[i]) % 12
     quality = MAJOR_QUALITIES[i]
     return [root_index + s for s in INTERVALS[quality]]
+
+
+# Séptima a agregar según la calidad efectiva de la tríada
+SEVENTHS = {"": 11, "m": 10, "dim": 9}
+
+
+def _effective_quality(degree_index, alteraciones):
+    """Calidad efectiva del acorde: 'm' si el meñique fuerza menor, si no la
+    calidad diatónica del grado."""
+    if alteraciones["menor"]:
+        return "m"
+    return MAJOR_QUALITIES[degree_index]
+
+
+def get_altered_semitones(tonic, degree, alteraciones):
+    """Semitonos del acorde con las alteraciones de la mano derecha aplicadas,
+    o None si el grado es inválido.
+
+    Orden: calidad (menor forzado) -> séptima -> octava abajo.
+    """
+    if degree not in ROMAN_DEGREES:
+        return None
+    i = ROMAN_DEGREES.index(degree)
+    root_index = (CHROMATIC.index(tonic) + MAJOR_STEPS[i]) % 12
+    quality = _effective_quality(i, alteraciones)
+    notas = [root_index + s for s in INTERVALS[quality]]
+    if alteraciones["septima"]:
+        notas.append(root_index + SEVENTHS[quality])
+    if alteraciones["octava_abajo"]:
+        notas = [n - 12 for n in notas]
+    return notas
