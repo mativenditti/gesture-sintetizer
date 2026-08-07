@@ -143,7 +143,7 @@ def test_g_major_all_degrees():
 
 
 def test_f_sharp_major_wraps_around():
-    # F# mayor cruza el final del cromático (notación con sostenidos)
+    # F# mayor: el grado VII cae en F (notación solo sostenidos, sin re-ortografía enarmónica)
     expected = {
         "I": "F#",
         "II": "G#m",
@@ -151,7 +151,7 @@ def test_f_sharp_major_wraps_around():
         "IV": "B",
         "V": "C#",
         "VI": "D#m",
-        "VII": "E#dim",
+        "VII": "Fdim",
     }
     for degree, chord in expected.items():
         assert get_chord("F#", degree) == chord

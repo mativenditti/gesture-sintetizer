@@ -15,7 +15,7 @@ Hoy el sintetizador mapea gestos de mano a **grados musicales** romanos (I–VII
 
 - **Grado → acorde (tríada)**, no nota suelta. En modo mayor las calidades son fijas: I, IV, V mayores; ii, iii, vi menores; vii° disminuido.
 - **Control por teclado** `[` y `]` para ciclar la tónica (OpenCV no tiene dropdown nativo; los botones dependen del backend Qt, poco confiable).
-- **Notación solo con sostenidos** (C#, F#…), usando el cromático simple sin re-ortografía enarmónica.
+- **Notación solo con sostenidos** (C#, F#…), usando el cromático simple sin re-ortografía enarmónica. Esto implica que grados que teóricamente serían E#/B# se muestran como F/C (ej. en F# mayor, el grado VII es `Fdim`, no `E#dim`).
 - **Sin audio** en este alcance: solo se muestra en pantalla. La síntesis de sonido queda fuera.
 
 ## Modelo musical (en `config.py`)
