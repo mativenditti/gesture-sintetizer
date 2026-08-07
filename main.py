@@ -8,7 +8,15 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 # --- IMPORTACIONES DE NUESTROS MÓDULOS ---
-from config import CHROMATIC, HAND_CONNECTIONS, get_note, get_chord, get_chord_semitones
+from config import (
+    CHROMATIC,
+    HAND_CONNECTIONS,
+    get_note,
+    get_chord,
+    get_chord_semitones,
+    get_altered_chord_name,
+    get_altered_semitones,
+)
 from hand_utils import get_corrected_handedness, get_finger_position, height_to_volume
 from synth import build_chord
 
@@ -70,6 +78,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
         grado_actual = None
         volumen_actual = 0.0
+        alteraciones = {"septima": False, "menor": False, "octava_abajo": False}
 
         # DIBUJO Y DETECCIÓN
         if current_result and current_result.hand_landmarks:
@@ -90,6 +99,12 @@ with HandLandmarker.create_from_options(options) as landmarker:
                         grado_actual = grado_detectado
                 elif handedness_label == "Right":
                     volumen_actual = height_to_volume(hand_landmarks[0].y)
+                    dedos_der = get_finger_position(hand_landmarks, handedness_label)
+                    alteraciones = {
+                        "septima": dedos_der[1] == 1,
+                        "menor": dedos_der[4] == 1,
+                        "octava_abajo": dedos_der[0] == 1,
+                    }
 
                 # Convertir coordenadas a píxeles
                 points = [
@@ -122,10 +137,14 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
         # --- BANNER SUPERIOR ---
         if grado_actual:
-            acorde = get_chord(CHROMATIC[tonic_index], grado_actual)
+            acorde = get_altered_chord_name(
+                CHROMATIC[tonic_index], grado_actual, alteraciones
+            )
             texto_label = f"Nota Actual: {grado_actual} - {acorde}"
             if acorde != acorde_sonando:
-                semitonos = get_chord_semitones(CHROMATIC[tonic_index], grado_actual)
+                semitonos = get_altered_semitones(
+                    CHROMATIC[tonic_index], grado_actual, alteraciones
+                )
                 try:
                     sd.play(
                         build_chord(semitonos, amplitude=volumen_actual),
