@@ -121,15 +121,17 @@ class AudioEngine:
             self._target_volume = float(v)
 
     def _callback(self, outdata, frames, time_info, status):
+        # Corre en el hilo de audio de PortAudio: no bloquear, no I/O, no prints.
         with self._lock:
             target_freqs = list(self._target_freqs)
             target_volume = self._target_volume
 
         # ¿cambió el acorde? -> iniciar crossfade: el actual pasa a saliente
         if target_freqs != self._cur_freqs:
-            self._out_freqs = self._cur_freqs
-            self._out_phases = self._phases
-            self._out_weight = 1.0
+            if self._cur_freqs:  # solo hacemos crossfade si había un acorde saliente real
+                self._out_freqs = self._cur_freqs
+                self._out_phases = self._phases
+                self._out_weight = 1.0
             self._cur_freqs = target_freqs
             self._phases = [0.0] * len(target_freqs)
 
