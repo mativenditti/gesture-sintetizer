@@ -2,13 +2,15 @@
 import threading
 import time
 import cv2
+import sounddevice as sd
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 # --- IMPORTACIONES DE NUESTROS MÓDULOS ---
-from config import CHROMATIC, HAND_CONNECTIONS, get_note, get_chord
+from config import CHROMATIC, HAND_CONNECTIONS, get_note, get_chord, get_chord_semitones
 from hand_utils import get_corrected_handedness, get_finger_position
+from synth import build_chord
 
 # --- Configuración de MediaPipe Tasks ---
 BaseOptions = mp.tasks.BaseOptions
@@ -46,6 +48,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
         exit()
 
     tonic_index = 0  # 0 = C mayor
+    acorde_sonando = None
 
     while True:
         rval, frame = vc.read()
@@ -118,8 +121,16 @@ with HandLandmarker.create_from_options(options) as landmarker:
         if grado_actual:
             acorde = get_chord(CHROMATIC[tonic_index], grado_actual)
             texto_label = f"Nota Actual: {grado_actual} - {acorde}"
+            if acorde != acorde_sonando:
+                semitonos = get_chord_semitones(CHROMATIC[tonic_index], grado_actual)
+                try:
+                    sd.play(build_chord(semitonos), samplerate=44100)
+                except Exception as e:
+                    print(f"Audio no disponible: {e}")
+                acorde_sonando = acorde
         else:
             texto_label = "Nota Actual: Ninguna"
+            acorde_sonando = None
         font = cv2.FONT_HERSHEY_SIMPLEX
         font_scale = 1.2
         thickness = 3
