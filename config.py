@@ -89,7 +89,7 @@ def get_altered_semitones(tonic, degree, alteraciones):
     """Semitonos del acorde con las alteraciones de la mano derecha aplicadas,
     o None si el grado es inválido.
 
-    Orden: calidad (menor forzado) -> séptima -> octava abajo.
+    Orden: calidad (toggle mayor/menor) -> séptima -> octava abajo.
     """
     if degree not in ROMAN_DEGREES:
         return None
@@ -107,7 +107,7 @@ def get_altered_semitones(tonic, degree, alteraciones):
 def get_altered_chord_name(tonic, degree, alteraciones):
     """Nombre del acorde alterado para el banner, o None si el grado es inválido.
 
-    Ej: get_altered_chord_name("C", "I", {"septima": True, "menor": True,
+    Ej: get_altered_chord_name("C", "I", {"septima": True, "toggle_calidad": True,
     "octava_abajo": False}) -> "Cm7". La octava abajo agrega el sufijo " (8vb)".
     """
     if degree not in ROMAN_DEGREES:

@@ -102,7 +102,7 @@ def test_altered_semitones_seventh_by_quality():
     ) == [11, 14, 17, 20]
 
 
-def test_altered_semitones_forced_minor():
+def test_altered_semitones_toggle_major_grade_to_minor():
     assert get_altered_semitones(
         "C", "I", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
     ) == [0, 3, 7]
@@ -114,7 +114,7 @@ def test_altered_semitones_octave_down():
     ) == [-12, -8, -5]
 
 
-def test_altered_semitones_minor_plus_seventh_uses_forced_quality():
+def test_altered_semitones_toggle_plus_seventh_uses_toggled_quality():
     # toggle a menor -> séptima menor (+10), no la mayor del grado I
     assert get_altered_semitones(
         "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
@@ -147,7 +147,7 @@ def test_altered_chord_name_seventh():
     ) == "Bdim7"
 
 
-def test_altered_chord_name_forced_minor():
+def test_altered_chord_name_toggle_major_grade_to_minor():
     assert get_altered_chord_name(
         "C", "I", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
     ) == "Cm"
