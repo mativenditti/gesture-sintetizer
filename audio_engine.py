@@ -11,10 +11,15 @@ def render_block(freqs, phases, gain, frames, sample_rate):
     - new_phases: lista de fases finales (una por frecuencia) para el próximo bloque.
 
     Con `freqs` vacío devuelve silencio (ceros) y fases vacías.
+    Asume `gain <= 1`: como la amplitud se divide por la cantidad de notas, el
+    llamador es responsable de mantener `gain` acotado para que el bloque quede
+    en [-1, 1].
     """
     block = np.zeros(frames, dtype=np.float64)
     if not freqs:
         return block, []
+
+    assert len(freqs) == len(phases), "freqs y phases deben tener la misma longitud"
 
     new_phases = []
     n = len(freqs)

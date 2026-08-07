@@ -32,3 +32,8 @@ def test_render_block_does_not_clip():
         [261.63, 329.63, 392.0], [0.0, 0.0, 0.0], gain=1.0, frames=512, sample_rate=44100
     )
     assert np.abs(block).max() <= 1.0
+
+
+def test_render_block_mismatched_lengths_raises():
+    with pytest.raises(AssertionError):
+        render_block([440.0, 550.0], [0.0], gain=1.0, frames=64, sample_rate=44100)
