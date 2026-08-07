@@ -55,6 +55,18 @@ def apply_envelope(sound: np.array, adsr: list, sample_rate: int=44100) -> np.ar
 
     return sound
 
+def build_chord(semitones, duration=0.6, amplitude=0.4, sample_rate=44100):
+    """Construye el buffer de audio de un acorde (tríada) a partir de una lista
+    de semitonos absolutos. Suma un sine_tone por nota (amplitud repartida) y
+    aplica un envelope ADSR suave para evitar clicks.
+    """
+    per_note_amplitude = amplitude / len(semitones)
+    mix = sum(
+        sine_tone(note_frequency(s), duration, per_note_amplitude, sample_rate)
+        for s in semitones
+    )
+    return apply_envelope(mix, [0.05, 0.1, 0.7, 0.15], sample_rate)
+
 def am_synthesis(carrier_frequency: float, modulator_wave: np.array, modulation_index: float=0.5, amplitude: float=0.5, sample_rate: int=44100) -> np.array:
     """
     Generates an AM synthesis waveform.
