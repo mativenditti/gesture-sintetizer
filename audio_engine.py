@@ -76,7 +76,7 @@ class AudioEngine:
     """Motor de audio de stream continuo. main.py empuja estado con
     set_chord/set_volume; el callback sintetiza en tiempo real."""
 
-    def __init__(self, sample_rate=44100, crossfade_decay=0.2, ramp_per_block=0.5):
+    def __init__(self, sample_rate=44100, crossfade_decay=0.5, ramp_per_block=0.5):
         self.sample_rate = sample_rate
         self._lock = threading.Lock()
         # estado objetivo (escrito por el hilo de video)
