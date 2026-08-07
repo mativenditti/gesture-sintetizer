@@ -7,7 +7,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 # --- IMPORTACIONES DE NUESTROS MÓDULOS ---
-from config import HAND_CONNECTIONS, get_note
+from config import CHROMATIC, HAND_CONNECTIONS, get_note, get_chord
 from hand_utils import get_corrected_handedness, get_finger_position
 
 # --- Configuración de MediaPipe Tasks ---
@@ -44,6 +44,8 @@ with HandLandmarker.create_from_options(options) as landmarker:
     if not vc.isOpened():
         print("Error: No se pudo abrir la cámara")
         exit()
+
+    tonic_index = 0  # 0 = C mayor
 
     while True:
         rval, frame = vc.read()
@@ -147,8 +149,13 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
         cv2.imshow("Hand Tracking Stream - Gestos Musicales", frame)
 
-        if cv2.waitKey(1) & 0xFF == 27:
+        key = cv2.waitKey(1) & 0xFF
+        if key == 27:  # ESC
             break
+        elif key == ord("["):
+            tonic_index = (tonic_index - 1) % 12
+        elif key == ord("]"):
+            tonic_index = (tonic_index + 1) % 12
 
     vc.release()
     cv2.destroyAllWindows()
