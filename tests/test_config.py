@@ -122,3 +122,11 @@ def test_altered_semitones_minor_plus_seventh_uses_forced_quality():
 
 def test_altered_semitones_unknown_degree_returns_none():
     assert get_altered_semitones("C", "VIII", NO_ALT) is None
+
+
+def test_altered_semitones_all_flags_combined():
+    # C mayor I con menor+séptima+octava abajo:
+    # menor -> [0,3,7], séptima menor +10 -> +10, octava abajo -> -12 a todo
+    assert get_altered_semitones(
+        "C", "I", {"septima": True, "menor": True, "octava_abajo": True}
+    ) == [-12, -9, -5, -2]
