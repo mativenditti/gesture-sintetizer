@@ -33,3 +33,22 @@ HAND_CONNECTIONS = [
 def get_note(finger_position):
     """Devuelve el grado musical según la tupla de dedos levantados."""
     return NOTES.get(finger_position, None)
+
+
+# Grados romanos en orden, para mapear a índice 0..6
+ROMAN_DEGREES = ["I", "II", "III", "IV", "V", "VI", "VII"]
+
+
+def get_chord(tonic, degree):
+    """Devuelve el nombre del acorde (tríada) para una tónica y un grado romano.
+
+    Ej: get_chord("G", "II") -> "Am"; get_chord("G", "VII") -> "F#dim".
+    Devuelve None si el grado no es válido.
+    """
+    if degree not in ROMAN_DEGREES:
+        return None
+    i = ROMAN_DEGREES.index(degree)
+    root_index = (CHROMATIC.index(tonic) + MAJOR_STEPS[i]) % 12
+    note = CHROMATIC[root_index]
+    quality = MAJOR_QUALITIES[i]
+    return f"{note}{quality}"
