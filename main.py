@@ -65,7 +65,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
         with result_lock:
             current_result = latest_detection_result
 
-        nota_actual = "Ninguna"
+        grado_actual = None
 
         # DIBUJO Y DETECCIÓN
         if current_result and current_result.hand_landmarks:
@@ -81,9 +81,9 @@ with HandLandmarker.create_from_options(options) as landmarker:
                 )
 
                 if handedness_label == "Left":
-                    nota_detectada = get_note(estado_dedos)
-                    if nota_detectada:
-                        nota_actual = nota_detectada
+                    grado_detectado = get_note(estado_dedos)
+                    if grado_detectado:
+                        grado_actual = grado_detectado
 
                 # Convertir coordenadas a píxeles
                 points = [
@@ -115,7 +115,11 @@ with HandLandmarker.create_from_options(options) as landmarker:
                 )
 
         # --- BANNER SUPERIOR ---
-        texto_label = f"Nota Actual: {nota_actual}"
+        if grado_actual:
+            acorde = get_chord(CHROMATIC[tonic_index], grado_actual)
+            texto_label = f"Nota Actual: {grado_actual} - {acorde}"
+        else:
+            texto_label = "Nota Actual: Ninguna"
         font = cv2.FONT_HERSHEY_SIMPLEX
         font_scale = 1.2
         thickness = 3
