@@ -77,11 +77,12 @@ SEVENTHS = {"": 11, "m": 10, "dim": 9}
 
 
 def _effective_quality(degree_index, alteraciones):
-    """Calidad efectiva del acorde: 'm' si el meñique fuerza menor, si no la
-    calidad diatónica del grado."""
-    if alteraciones.get("menor", False):
-        return "m"
-    return MAJOR_QUALITIES[degree_index]
+    """Calidad efectiva del acorde. Con el toggle del meñique, invierte la
+    calidad diatónica: menor o dim -> mayor; mayor -> menor."""
+    quality = MAJOR_QUALITIES[degree_index]
+    if alteraciones.get("toggle_calidad", False):
+        return "m" if quality == "" else ""
+    return quality
 
 
 def get_altered_semitones(tonic, degree, alteraciones):

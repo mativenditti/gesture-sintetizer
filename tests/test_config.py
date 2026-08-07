@@ -79,7 +79,7 @@ def test_chord_semitones_unknown_degree_returns_none():
     assert get_chord_semitones("C", "VIII") is None
 
 
-NO_ALT = {"septima": False, "menor": False, "octava_abajo": False}
+NO_ALT = {"septima": False, "toggle_calidad": False, "octava_abajo": False}
 
 
 def test_altered_semitones_no_alterations_matches_base():
@@ -90,34 +90,34 @@ def test_altered_semitones_no_alterations_matches_base():
 def test_altered_semitones_seventh_by_quality():
     # C mayor I (mayor) -> séptima mayor +11
     assert get_altered_semitones(
-        "C", "I", {"septima": True, "menor": False, "octava_abajo": False}
+        "C", "I", {"septima": True, "toggle_calidad": False, "octava_abajo": False}
     ) == [0, 4, 7, 11]
     # C mayor II (Dm, menor) -> séptima menor +10
     assert get_altered_semitones(
-        "C", "II", {"septima": True, "menor": False, "octava_abajo": False}
+        "C", "II", {"septima": True, "toggle_calidad": False, "octava_abajo": False}
     ) == [2, 5, 9, 12]
     # C mayor VII (Bdim) -> séptima disminuida +9
     assert get_altered_semitones(
-        "C", "VII", {"septima": True, "menor": False, "octava_abajo": False}
+        "C", "VII", {"septima": True, "toggle_calidad": False, "octava_abajo": False}
     ) == [11, 14, 17, 20]
 
 
 def test_altered_semitones_forced_minor():
     assert get_altered_semitones(
-        "C", "I", {"septima": False, "menor": True, "octava_abajo": False}
+        "C", "I", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
     ) == [0, 3, 7]
 
 
 def test_altered_semitones_octave_down():
     assert get_altered_semitones(
-        "C", "I", {"septima": False, "menor": False, "octava_abajo": True}
+        "C", "I", {"septima": False, "toggle_calidad": False, "octava_abajo": True}
     ) == [-12, -8, -5]
 
 
 def test_altered_semitones_minor_plus_seventh_uses_forced_quality():
-    # menor forzado -> séptima menor (+10), no la mayor del grado I
+    # toggle a menor -> séptima menor (+10), no la mayor del grado I
     assert get_altered_semitones(
-        "C", "I", {"septima": True, "menor": True, "octava_abajo": False}
+        "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
     ) == [0, 3, 7, 10]
 
 
@@ -127,9 +127,9 @@ def test_altered_semitones_unknown_degree_returns_none():
 
 def test_altered_semitones_all_flags_combined():
     # C mayor I con menor+séptima+octava abajo:
-    # menor -> [0,3,7], séptima menor +10 -> +10, octava abajo -> -12 a todo
+    # toggle a menor -> séptima menor -> [0,3,7], +10 -> +10, octava abajo -> -12 a todo
     assert get_altered_semitones(
-        "C", "I", {"septima": True, "menor": True, "octava_abajo": True}
+        "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": True}
     ) == [-12, -9, -5, -2]
 
 
@@ -140,36 +140,76 @@ def test_altered_chord_name_no_alterations():
 
 def test_altered_chord_name_seventh():
     assert get_altered_chord_name(
-        "C", "I", {"septima": True, "menor": False, "octava_abajo": False}
+        "C", "I", {"septima": True, "toggle_calidad": False, "octava_abajo": False}
     ) == "C7"
     assert get_altered_chord_name(
-        "C", "VII", {"septima": True, "menor": False, "octava_abajo": False}
+        "C", "VII", {"septima": True, "toggle_calidad": False, "octava_abajo": False}
     ) == "Bdim7"
 
 
 def test_altered_chord_name_forced_minor():
     assert get_altered_chord_name(
-        "C", "I", {"septima": False, "menor": True, "octava_abajo": False}
+        "C", "I", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
     ) == "Cm"
 
 
 def test_altered_chord_name_minor_plus_seventh():
     assert get_altered_chord_name(
-        "C", "I", {"septima": True, "menor": True, "octava_abajo": False}
+        "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
     ) == "Cm7"
 
 
 def test_altered_chord_name_octave_down_adds_suffix():
     assert get_altered_chord_name(
-        "C", "I", {"septima": False, "menor": False, "octava_abajo": True}
+        "C", "I", {"septima": False, "toggle_calidad": False, "octava_abajo": True}
     ) == "C (8vb)"
 
 
 def test_altered_chord_name_all_flags_combined():
     assert get_altered_chord_name(
-        "C", "I", {"septima": True, "menor": True, "octava_abajo": True}
+        "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": True}
     ) == "Cm7 (8vb)"
 
 
 def test_altered_chord_name_unknown_degree_returns_none():
     assert get_altered_chord_name("C", "VIII", NO_ALT) is None
+
+
+def test_altered_semitones_toggle_minor_grade_to_major():
+    # C mayor grado II es Dm (menor); con toggle -> D mayor.
+    assert get_altered_semitones(
+        "C", "II", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
+    ) == [2, 6, 9]
+
+
+def test_altered_semitones_toggle_dim_grade_to_major():
+    # C mayor grado VII es Bdim; con toggle -> B mayor.
+    assert get_altered_semitones(
+        "C", "VII", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
+    ) == [11, 15, 18]
+
+
+def test_altered_semitones_toggle_minor_grade_with_seventh_uses_major():
+    # Grado II (Dm) con toggle -> mayor, y la séptima usa la calidad toggleada
+    # (séptima mayor +11): D, F#, A, C#.
+    assert get_altered_semitones(
+        "C", "II", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
+    ) == [2, 6, 9, 13]
+
+
+def test_altered_chord_name_toggle_minor_grade_to_major():
+    assert get_altered_chord_name(
+        "C", "II", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
+    ) == "D"
+
+
+def test_altered_chord_name_toggle_dim_grade_to_major():
+    assert get_altered_chord_name(
+        "C", "VII", {"septima": False, "toggle_calidad": True, "octava_abajo": False}
+    ) == "B"
+
+
+def test_altered_chord_name_toggle_minor_grade_with_seventh():
+    assert get_altered_chord_name(
+        "C", "II", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
+    ) == "D7"
