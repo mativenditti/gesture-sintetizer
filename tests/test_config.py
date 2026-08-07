@@ -153,7 +153,7 @@ def test_altered_chord_name_toggle_major_grade_to_minor():
     ) == "Cm"
 
 
-def test_altered_chord_name_minor_plus_seventh():
+def test_altered_chord_name_toggle_plus_seventh():
     assert get_altered_chord_name(
         "C", "I", {"septima": True, "toggle_calidad": True, "octava_abajo": False}
     ) == "Cm7"
