@@ -4,6 +4,7 @@ from config import (
     get_chord,
     get_chord_semitones,
     get_altered_semitones,
+    get_altered_chord_name,
 )
 
 
@@ -130,3 +131,39 @@ def test_altered_semitones_all_flags_combined():
     assert get_altered_semitones(
         "C", "I", {"septima": True, "menor": True, "octava_abajo": True}
     ) == [-12, -9, -5, -2]
+
+
+def test_altered_chord_name_no_alterations():
+    assert get_altered_chord_name("C", "I", NO_ALT) == "C"
+    assert get_altered_chord_name("C", "II", NO_ALT) == "Dm"
+
+
+def test_altered_chord_name_seventh():
+    assert get_altered_chord_name(
+        "C", "I", {"septima": True, "menor": False, "octava_abajo": False}
+    ) == "C7"
+    assert get_altered_chord_name(
+        "C", "VII", {"septima": True, "menor": False, "octava_abajo": False}
+    ) == "Bdim7"
+
+
+def test_altered_chord_name_forced_minor():
+    assert get_altered_chord_name(
+        "C", "I", {"septima": False, "menor": True, "octava_abajo": False}
+    ) == "Cm"
+
+
+def test_altered_chord_name_minor_plus_seventh():
+    assert get_altered_chord_name(
+        "C", "I", {"septima": True, "menor": True, "octava_abajo": False}
+    ) == "Cm7"
+
+
+def test_altered_chord_name_octave_down_does_not_change_name():
+    assert get_altered_chord_name(
+        "C", "I", {"septima": False, "menor": False, "octava_abajo": True}
+    ) == "C"
+
+
+def test_altered_chord_name_unknown_degree_returns_none():
+    assert get_altered_chord_name("C", "VIII", NO_ALT) is None

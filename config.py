@@ -101,3 +101,20 @@ def get_altered_semitones(tonic, degree, alteraciones):
     if alteraciones.get("octava_abajo", False):
         notas = [n - 12 for n in notas]
     return notas
+
+
+def get_altered_chord_name(tonic, degree, alteraciones):
+    """Nombre del acorde alterado para el banner, o None si el grado es inválido.
+
+    Ej: get_altered_chord_name("C", "I", {"septima": True, "menor": True,
+    "octava_abajo": False}) -> "Cm7". La octava abajo no cambia el nombre.
+    """
+    if degree not in ROMAN_DEGREES:
+        return None
+    i = ROMAN_DEGREES.index(degree)
+    root_index = (CHROMATIC.index(tonic) + MAJOR_STEPS[i]) % 12
+    quality = _effective_quality(i, alteraciones)
+    sufijo = quality
+    if alteraciones.get("septima", False):
+        sufijo = sufijo + "7"
+    return f"{CHROMATIC[root_index]}{sufijo}"
