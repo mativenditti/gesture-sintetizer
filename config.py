@@ -52,3 +52,21 @@ def get_chord(tonic, degree):
     note = CHROMATIC[root_index]
     quality = MAJOR_QUALITIES[i]
     return f"{note}{quality}"
+
+
+# Semitonos de la tríada según la calidad del acorde
+INTERVALS = {"": [0, 4, 7], "m": [0, 3, 7], "dim": [0, 3, 6]}
+
+
+def get_chord_semitones(tonic, degree):
+    """Devuelve los 3 semitonos absolutos (desde C) de la tríada del acorde,
+    o None si el grado no es válido.
+
+    Ej: get_chord_semitones("C", "II") -> [2, 5, 9] (Dm = D, F, A).
+    """
+    if degree not in ROMAN_DEGREES:
+        return None
+    i = ROMAN_DEGREES.index(degree)
+    root_index = (CHROMATIC.index(tonic) + MAJOR_STEPS[i]) % 12
+    quality = MAJOR_QUALITIES[i]
+    return [root_index + s for s in INTERVALS[quality]]
