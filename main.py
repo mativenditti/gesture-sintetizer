@@ -9,7 +9,7 @@ from mediapipe.tasks.python import vision
 
 # --- IMPORTACIONES DE NUESTROS MÓDULOS ---
 from config import CHROMATIC, HAND_CONNECTIONS, get_note, get_chord, get_chord_semitones
-from hand_utils import get_corrected_handedness, get_finger_position
+from hand_utils import get_corrected_handedness, get_finger_position, height_to_volume
 from synth import build_chord
 
 # --- Configuración de MediaPipe Tasks ---
@@ -69,6 +69,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
             current_result = latest_detection_result
 
         grado_actual = None
+        volumen_actual = 0.0
 
         # DIBUJO Y DETECCIÓN
         if current_result and current_result.hand_landmarks:
@@ -87,6 +88,8 @@ with HandLandmarker.create_from_options(options) as landmarker:
                     grado_detectado = get_note(estado_dedos)
                     if grado_detectado:
                         grado_actual = grado_detectado
+                elif handedness_label == "Right":
+                    volumen_actual = height_to_volume(hand_landmarks[0].y)
 
                 # Convertir coordenadas a píxeles
                 points = [
@@ -124,7 +127,10 @@ with HandLandmarker.create_from_options(options) as landmarker:
             if acorde != acorde_sonando:
                 semitonos = get_chord_semitones(CHROMATIC[tonic_index], grado_actual)
                 try:
-                    sd.play(build_chord(semitonos), samplerate=44100)
+                    sd.play(
+                        build_chord(semitonos, amplitude=volumen_actual),
+                        samplerate=44100,
+                    )
                 except Exception as e:
                     print(f"Audio no disponible: {e}")
                 acorde_sonando = acorde
@@ -163,7 +169,10 @@ with HandLandmarker.create_from_options(options) as landmarker:
         )
 
         # --- BANNER DE ESCALA (esquina inferior izquierda) ---
-        escala_label = f"Escala: {CHROMATIC[tonic_index]} mayor  ([ ] cambia)"
+        vol_texto = f"{volumen_actual:.2f}" if volumen_actual > 0.0 else "--"
+        escala_label = (
+            f"Escala: {CHROMATIC[tonic_index]} mayor  ([ ] cambia)  |  Vol: {vol_texto}"
+        )
         cv2.putText(
             frame,
             escala_label,
