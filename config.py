@@ -107,7 +107,7 @@ def get_altered_chord_name(tonic, degree, alteraciones):
     """Nombre del acorde alterado para el banner, o None si el grado es inválido.
 
     Ej: get_altered_chord_name("C", "I", {"septima": True, "menor": True,
-    "octava_abajo": False}) -> "Cm7". La octava abajo no cambia el nombre.
+    "octava_abajo": False}) -> "Cm7". La octava abajo agrega el sufijo " (8vb)".
     """
     if degree not in ROMAN_DEGREES:
         return None
@@ -117,4 +117,7 @@ def get_altered_chord_name(tonic, degree, alteraciones):
     sufijo = quality
     if alteraciones.get("septima", False):
         sufijo = sufijo + "7"
-    return f"{CHROMATIC[root_index]}{sufijo}"
+    nombre = f"{CHROMATIC[root_index]}{sufijo}"
+    if alteraciones.get("octava_abajo", False):
+        nombre = nombre + " (8vb)"
+    return nombre

@@ -159,10 +159,16 @@ def test_altered_chord_name_minor_plus_seventh():
     ) == "Cm7"
 
 
-def test_altered_chord_name_octave_down_does_not_change_name():
+def test_altered_chord_name_octave_down_adds_suffix():
     assert get_altered_chord_name(
         "C", "I", {"septima": False, "menor": False, "octava_abajo": True}
-    ) == "C"
+    ) == "C (8vb)"
+
+
+def test_altered_chord_name_all_flags_combined():
+    assert get_altered_chord_name(
+        "C", "I", {"septima": True, "menor": True, "octava_abajo": True}
+    ) == "Cm7 (8vb)"
 
 
 def test_altered_chord_name_unknown_degree_returns_none():
