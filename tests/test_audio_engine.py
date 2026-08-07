@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from audio_engine import render_block
+from audio_engine import render_block, render_block_v2
 
 
 def test_render_block_length_and_type():
@@ -37,3 +37,33 @@ def test_render_block_does_not_clip():
 def test_render_block_mismatched_lengths_raises():
     with pytest.raises(AssertionError):
         render_block([440.0, 550.0], [0.0], gain=1.0, frames=64, sample_rate=44100)
+
+
+def test_render_block_gain_ramp_moves_toward_target():
+    # Partiendo de gain 0 hacia target 1.0, el gain final sube pero no se pasa.
+    _, _, gain_out = render_block_v2(
+        [440.0], [0.0], gain=0.0, target_gain=1.0, frames=64, sample_rate=44100,
+        ramp_per_block=0.5,
+    )
+    assert 0.0 < gain_out <= 1.0
+
+
+def test_render_block_gain_ramp_reaches_target_eventually():
+    gain = 0.0
+    phases = [0.0]
+    for _ in range(50):
+        _, phases, gain = render_block_v2(
+            [440.0], phases, gain=gain, target_gain=0.5, frames=64, sample_rate=44100,
+            ramp_per_block=0.5,
+        )
+    assert gain == pytest.approx(0.5, abs=1e-3)
+
+
+def test_render_block_crossfade_outgoing_decays():
+    # Con acorde saliente y peso que decae, su aporte tiende a 0.
+    block, _, _ = render_block_v2(
+        [], [], gain=1.0, target_gain=1.0, frames=128, sample_rate=44100,
+        out_freqs=[440.0], out_phases=[0.0], out_weight=0.0,
+    )
+    # out_weight 0 => el saliente no aporta; con freqs actuales vacías => silencio.
+    assert np.abs(block).max() == pytest.approx(0.0, abs=1e-9)

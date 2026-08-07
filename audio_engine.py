@@ -36,3 +36,34 @@ def render_block(freqs, phases, gain, frames, sample_rate):
 
     block *= gain / n
     return block, new_phases
+
+
+def render_block_v2(
+    freqs,
+    phases,
+    gain,
+    target_gain,
+    frames,
+    sample_rate,
+    ramp_per_block=0.5,
+    out_freqs=None,
+    out_phases=None,
+    out_weight=0.0,
+):
+    """Sintetiza un bloque con rampa de ganancia y crossfade opcional.
+
+    - Rampa: el gain se mueve hacia target_gain una fracción `ramp_per_block`
+      del faltante por bloque; el bloque usa el gain final alcanzado.
+    - Crossfade: si hay `out_freqs` (acorde saliente), se mezcla su bloque
+      escalado por `out_weight` (0..1). El acorde actual usa peso 1.
+
+    Devuelve (block, new_phases, gain_out). `new_phases` corresponde al acorde
+    actual (`freqs`). Las fases del saliente no se devuelven (el saliente se
+    descarta cuando out_weight llega a 0, gestionado por el AudioEngine).
+    """
+    gain_out = gain + (target_gain - gain) * ramp_per_block
+    block, new_phases = render_block(freqs, phases, gain_out, frames, sample_rate)
+    if out_freqs:
+        out_block, _ = render_block(out_freqs, out_phases, gain_out, frames, sample_rate)
+        block = block + out_block * out_weight
+    return block, new_phases, gain_out
