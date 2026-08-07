@@ -10,6 +10,16 @@ NOTES = {
     (1, 1, 0, 0, 1): "VII",
 }
 
+# Las 12 tónicas cromáticas (notación con sostenidos)
+CHROMATIC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+# Semitonos desde la tónica para los grados I..VII de la escala mayor
+MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11]
+
+# Calidad de la tríada de cada grado en modo mayor
+# I, IV, V mayores; ii, iii, vi menores; vii° disminuido
+MAJOR_QUALITIES = ["", "m", "m", "", "", "m", "dim"]
+
 # Conexiones entre landmarks para dibujar el esqueleto
 HAND_CONNECTIONS = [
     (0, 1), (1, 2), (2, 3), (3, 4),             # Pulgar
