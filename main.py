@@ -127,23 +127,12 @@ with HandLandmarker.create_from_options(options) as landmarker:
                     for cx, cy in points:
                         cv2.circle(frame, (cx, cy), 5, (0, 0, 255), -1)
 
-                    # Etiqueta sobre la mano
-                    cv2.putText(
-                        frame,
-                        f"Mano: {handedness_label}",
-                        (points[0][0] - 50, points[0][1] - 20),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.6,
-                        (255, 255, 255),
-                        2,
-                    )
-
             # --- BANNER SUPERIOR ---
             if grado_actual:
                 acorde = get_altered_chord_name(
                     CHROMATIC[tonic_index], grado_actual, alteraciones
                 )
-                texto_label = f"Nota Actual: {grado_actual} - {acorde}"
+                texto_label = f"{grado_actual} - {acorde}"
                 if acorde != acorde_sonando:
                     semitonos = get_altered_semitones(
                         CHROMATIC[tonic_index], grado_actual, alteraciones
@@ -151,7 +140,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
                     engine.set_chord(semitonos)
                     acorde_sonando = acorde
             else:
-                texto_label = "Nota Actual: Ninguna"
+                texto_label = "--"
                 if acorde_sonando is not None:
                     engine.set_chord(None)
                     acorde_sonando = None
@@ -190,7 +179,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
             # --- BANNER DE ESCALA (esquina inferior izquierda) ---
             vol_texto = f"{volumen_actual:.2f}" if volumen_actual > 0.0 else "--"
             escala_label = (
-                f"Escala: {CHROMATIC[tonic_index]} mayor  ([ ] cambia)  |  Vol: {vol_texto}"
+                f"Tonalidad: {CHROMATIC[tonic_index]} mayor  ([ ] cambia)  |  Vol: {vol_texto}"
             )
             cv2.putText(
                 frame,
