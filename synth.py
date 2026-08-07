@@ -23,6 +23,13 @@ def sine_tone(frequency: int=440, duration: float=1.0, amplitude: float=0.5, sam
     sine *= amplitude
     return sine
 
+def note_frequency(semitone):
+    """Convierte un semitono absoluto (desde C) a frecuencia en Hz.
+
+    A (semitono 9) -> 440 Hz. C (semitono 0) -> ~261.63 Hz.
+    """
+    return 440.0 * 2 ** ((semitone - 9) / 12)
+
 def apply_envelope(sound: np.array, adsr: list, sample_rate: int=44100) -> np.array:
     """
     Apply an ADSR envelope to a sound
