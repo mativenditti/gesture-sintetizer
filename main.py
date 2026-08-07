@@ -12,8 +12,6 @@ from config import (
     CHROMATIC,
     HAND_CONNECTIONS,
     get_note,
-    get_chord,
-    get_chord_semitones,
     get_altered_chord_name,
     get_altered_semitones,
 )
@@ -99,11 +97,10 @@ with HandLandmarker.create_from_options(options) as landmarker:
                         grado_actual = grado_detectado
                 elif handedness_label == "Right":
                     volumen_actual = height_to_volume(hand_landmarks[0].y)
-                    dedos_der = get_finger_position(hand_landmarks, handedness_label)
                     alteraciones = {
-                        "septima": dedos_der[1] == 1,
-                        "menor": dedos_der[4] == 1,
-                        "octava_abajo": dedos_der[0] == 1,
+                        "septima": estado_dedos[1] == 1,
+                        "menor": estado_dedos[4] == 1,
+                        "octava_abajo": estado_dedos[0] == 1,
                     }
 
                 # Convertir coordenadas a píxeles
