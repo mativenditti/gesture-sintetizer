@@ -1,4 +1,4 @@
-from config import get_chord
+from config import NOTES, ROMAN_DEGREES, get_chord
 
 
 def test_c_major_all_degrees():
@@ -47,3 +47,9 @@ def test_f_sharp_major_wraps_around():
 def test_unknown_degree_returns_none():
     assert get_chord("C", "VIII") is None
     assert get_chord("C", "X") is None
+
+
+def test_all_gesture_degrees_are_translatable():
+    # Todo grado producido por un gesto debe ser un grado válido para get_chord,
+    # así el banner nunca muestra "grado - None".
+    assert set(NOTES.values()) <= set(ROMAN_DEGREES)
