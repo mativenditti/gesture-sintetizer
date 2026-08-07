@@ -36,3 +36,13 @@ def get_corrected_handedness(current_result, idx):
         raw_label = current_result.handedness[idx][0].category_name
         return "Right" if raw_label == "Left" else "Left"
     return "Left"
+
+
+def height_to_volume(y):
+    """Convierte la altura (coordenada y de MediaPipe, 0=arriba, 1=abajo) en un
+    volumen. Banda útil y en [0.1, 0.9] mapeada linealmente a [0.05, 0.6];
+    fuera de la banda se recorta. Arriba = fuerte, abajo = suave.
+    """
+    t = (0.9 - y) / (0.9 - 0.1)
+    t = max(0.0, min(1.0, t))
+    return 0.05 + t * (0.6 - 0.05)
