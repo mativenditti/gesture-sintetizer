@@ -1,0 +1,25 @@
+# Mapeo de gestos a grados musicales
+# Formato de tupla: (Pulgar, Índice, Medio, Anular, Meñique)
+NOTES = {
+    (0, 1, 0, 0, 0): "I",
+    (0, 1, 1, 0, 0): "II",
+    (0, 1, 1, 1, 0): "III",
+    (0, 1, 1, 1, 1): "IV",
+    (1, 1, 1, 1, 1): "V",
+    (0, 1, 0, 0, 1): "VI",
+    (1, 1, 0, 0, 1): "VII",
+}
+
+# Conexiones entre landmarks para dibujar el esqueleto
+HAND_CONNECTIONS = [
+    (0, 1), (1, 2), (2, 3), (3, 4),             # Pulgar
+    (0, 5), (5, 6), (6, 7), (7, 8),             # Índice
+    (5, 9), (9, 10), (10, 11), (11, 12),        # Medio
+    (9, 13), (13, 14), (14, 15), (15, 16),      # Anular
+    (13, 17), (0, 17), (17, 18), (18, 19), (19, 20)  # Meñique y Palma
+]
+
+
+def get_note(finger_position):
+    """Devuelve el grado musical según la tupla de dedos levantados."""
+    return NOTES.get(finger_position, None)

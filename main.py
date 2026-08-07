@@ -1,9 +1,14 @@
+# main.py
+import threading
 import time
 import cv2
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
-import threading
+
+# --- IMPORTACIONES DE NUESTROS MÓDULOS ---
+from config import HAND_CONNECTIONS, get_note
+from hand_utils import get_corrected_handedness, get_finger_position
 
 # --- Configuración de MediaPipe Tasks ---
 BaseOptions = mp.tasks.BaseOptions
@@ -12,70 +17,25 @@ HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
 HandLandmarkerResult = mp.tasks.vision.HandLandmarkerResult
 VisionRunningMode = mp.tasks.vision.RunningMode
 
-model_path = './hand_landmarker.task'
-
-# Mapeo de gestos a notas (Grados I al VII)
-# Formato: (Pulgar, Índice, Medio, Anular, Meñique)
-NOTES = {
-    (0, 1, 0, 0, 0): "I",
-    (0, 1, 1, 0, 0): "II",
-    (0, 1, 1, 1, 0): "III",
-    (0, 1, 1, 1, 1): "IV",
-    (1, 1, 1, 1, 1): "V",
-    (0, 1, 0, 0, 1): "VI",
-    (1, 1, 0, 0, 1): "VII",
-}
-
-def get_note(finger_position):
-    return NOTES.get(finger_position, None)
-
-def get_finger_position(hand_landmarks, handedness_label="Left"):
-    lm = hand_landmarks
-    fingers = []
-
-    # 1. PULGAR (Ajustado para el frame espejado por cv2.flip)
-    if handedness_label == "Left":
-        # En imagen espejada, el pulgar izquierdo abierto va hacia la derecha (mayor X)
-        thumb = 1 if lm[4].x > lm[2].x else 0
-    else:
-        # En imagen espejada, el pulgar derecho abierto va hacia la izquierda (menor X)
-        thumb = 1 if lm[4].x < lm[2].x else 0
-    fingers.append(thumb)
-
-    # 2. ÍNDICE, MEDIO, ANULAR, MEÑIQUE (El eje Y no se afecta por el flip horizontal)
-    tips = [8, 12, 16, 20]
-    pip_joints = [6, 10, 14, 18]
-
-    for tip, pip in zip(tips, pip_joints):
-        if lm[tip].y < lm[pip].y:
-            fingers.append(1)  # Levantado
-        else:
-            fingers.append(0)  # Doblado
-
-    return tuple(fingers)
-
-# Estructura de conexiones de la mano para dibujar
-HAND_CONNECTIONS = [
-    (0, 1), (1, 2), (2, 3), (3, 4),             # Pulgar
-    (0, 5), (5, 6), (6, 7), (7, 8),             # Índice
-    (5, 9), (9, 10), (10, 11), (11, 12),        # Medio
-    (9, 13), (13, 14), (14, 15), (15, 16),      # Anular
-    (13, 17), (0, 17), (17, 18), (18, 19), (19, 20)  # Meñique y Palma
-]
+model_path = "./hand_landmarker.task"
 
 result_lock = threading.Lock()
 latest_detection_result = None
 
-def on_detection_result(result: HandLandmarkerResult, output_image: mp.Image, timestamp_ms: int):
+
+def on_detection_result(
+    result: HandLandmarkerResult, output_image: mp.Image, timestamp_ms: int
+):
     global latest_detection_result
     with result_lock:
         latest_detection_result = result
+
 
 options = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path=model_path),
     running_mode=VisionRunningMode.LIVE_STREAM,
     num_hands=2,
-    result_callback=on_detection_result
+    result_callback=on_detection_result,
 )
 
 with HandLandmarker.create_from_options(options) as landmarker:
@@ -90,7 +50,6 @@ with HandLandmarker.create_from_options(options) as landmarker:
         if not rval:
             break
 
-        # Espejamos la cámara para una experiencia más natural
         frame = cv2.flip(frame, 1)
         h, w, _ = frame.shape
 
@@ -108,36 +67,41 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
         # DIBUJO Y DETECCIÓN
         if current_result and current_result.hand_landmarks:
-            for idx, hand_landmarks in enumerate(current_result.hand_landmarks):
+            for idx, hand_landmarks in enumerate(
+                current_result.hand_landmarks
+            ):
 
-                # Invertimos la etiqueta devuelta por MediaPipe para adaptarla al cv2.flip
-                if current_result.handedness and idx < len(current_result.handedness):
-                    raw_label = current_result.handedness[idx][0].category_name
-                    handedness_label = "Right" if raw_label == "Left" else "Left"
-                else:
-                    handedness_label = "Left"
+                handedness_label = get_corrected_handedness(
+                    current_result, idx
+                )
+                estado_dedos = get_finger_position(
+                    hand_landmarks, handedness_label
+                )
 
-                estado_dedos = get_finger_position(hand_landmarks, handedness_label)
-
-                # Si detectamos la mano izquierda visual, actualizamos la nota
                 if handedness_label == "Left":
                     nota_detectada = get_note(estado_dedos)
                     if nota_detectada:
                         nota_actual = nota_detectada
 
-                # Dibujar esqueleto y puntos
-                points = []
-                for lm in hand_landmarks:
-                    cx, cy = int(lm.x * w), int(lm.y * h)
-                    points.append((cx, cy))
+                # Convertir coordenadas a píxeles
+                points = [
+                    (int(lm.x * w), int(lm.y * h)) for lm in hand_landmarks
+                ]
 
+                # Dibujar esqueleto y puntos
                 for start_idx, end_idx in HAND_CONNECTIONS:
-                    cv2.line(frame, points[start_idx], points[end_idx], (0, 255, 0), 2)
+                    cv2.line(
+                        frame,
+                        points[start_idx],
+                        points[end_idx],
+                        (0, 255, 0),
+                        2,
+                    )
 
                 for cx, cy in points:
                     cv2.circle(frame, (cx, cy), 5, (0, 0, 255), -1)
 
-                # Etiqueta sobre la mano en pantalla
+                # Etiqueta sobre la mano
                 cv2.putText(
                     frame,
                     f"Mano: {handedness_label}",
@@ -145,20 +109,21 @@ with HandLandmarker.create_from_options(options) as landmarker:
                     cv2.FONT_HERSHEY_SIMPLEX,
                     0.6,
                     (255, 255, 255),
-                    2
+                    2,
                 )
 
-        # --- DIBUJAR BANNER DE NOTA ACTUAL (ARRIBA CENTRADO) ---
-        texto_label = nota_actual
+        # --- BANNER SUPERIOR ---
+        texto_label = f"Nota Actual: {nota_actual}"
         font = cv2.FONT_HERSHEY_SIMPLEX
         font_scale = 1.2
         thickness = 3
 
-        (text_w, text_h), baseline = cv2.getTextSize(texto_label, font, font_scale, thickness)
+        (text_w, text_h), _ = cv2.getTextSize(
+            texto_label, font, font_scale, thickness
+        )
         text_x = int((w - text_w) / 2)
         text_y = 50
 
-        # Fondo semi-transparente
         overlay = frame.copy()
         padding = 15
         cv2.rectangle(
@@ -166,11 +131,10 @@ with HandLandmarker.create_from_options(options) as landmarker:
             (text_x - padding, text_y - text_h - padding),
             (text_x + text_w + padding, text_y + padding),
             (0, 0, 0),
-            -1
+            -1,
         )
         cv2.addWeighted(overlay, 0.6, frame, 0.4, 0, frame)
 
-        # Texto de la nota actual
         cv2.putText(
             frame,
             texto_label,
@@ -178,12 +142,12 @@ with HandLandmarker.create_from_options(options) as landmarker:
             font,
             font_scale,
             (0, 255, 255),
-            thickness
+            thickness,
         )
 
         cv2.imshow("Hand Tracking Stream - Gestos Musicales", frame)
 
-        if cv2.waitKey(1) & 0xFF == 27:  # Presionar ESC para salir
+        if cv2.waitKey(1) & 0xFF == 27:
             break
 
     vc.release()
