@@ -59,6 +59,10 @@ def build_chord(semitones, duration=0.6, amplitude=0.4, sample_rate=44100):
     """Construye el buffer de audio de un acorde (tríada) a partir de una lista
     de semitonos absolutos. Suma un sine_tone por nota (amplitud repartida) y
     aplica un envelope ADSR suave para evitar clicks.
+
+    `duration` debe ser >= 0.3s: el ADSR fijo (attack+decay+release = 0.3s)
+    deja el sustain en negativo para duraciones más cortas.
+    `semitones` no puede estar vacío (se divide la amplitud por su longitud).
     """
     per_note_amplitude = amplitude / len(semitones)
     mix = sum(
