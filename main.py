@@ -82,7 +82,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
 
             grado_actual = None
             volumen_actual = 0.0
-            alteraciones = {"septima": False, "menor": False, "octava_abajo": False}
+            alteraciones = {"septima": False, "toggle_calidad": False, "octava_abajo": False}
 
             # DIBUJO Y DETECCIÓN
             if current_result and current_result.hand_landmarks:
@@ -105,7 +105,7 @@ with HandLandmarker.create_from_options(options) as landmarker:
                         volumen_actual = height_to_volume(hand_landmarks[0].y)
                         alteraciones = {
                             "septima": estado_dedos[1] == 1,
-                            "menor": estado_dedos[4] == 1,
+                            "toggle_calidad": estado_dedos[4] == 1,
                             "octava_abajo": estado_dedos[0] == 1,
                         }
 
