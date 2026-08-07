@@ -1,4 +1,7 @@
+import threading
+
 import numpy as np
+import sounddevice as sd
 
 
 def render_block(freqs, phases, gain, frames, sample_rate):
@@ -67,3 +70,87 @@ def render_block_v2(
         out_block, _ = render_block(out_freqs, out_phases, gain_out, frames, sample_rate)
         block = block + out_block * out_weight
     return block, new_phases, gain_out
+
+
+class AudioEngine:
+    """Motor de audio de stream continuo. main.py empuja estado con
+    set_chord/set_volume; el callback sintetiza en tiempo real."""
+
+    def __init__(self, sample_rate=44100, crossfade_decay=0.2, ramp_per_block=0.5):
+        self.sample_rate = sample_rate
+        self._lock = threading.Lock()
+        # estado objetivo (escrito por el hilo de video)
+        self._target_freqs = []
+        self._target_volume = 0.0
+        # estado del callback (solo hilo de audio)
+        self._cur_freqs = []
+        self._phases = []
+        self._gain = 0.0
+        self._out_freqs = []
+        self._out_phases = []
+        self._out_weight = 0.0
+        self._crossfade_decay = crossfade_decay
+        self._ramp_per_block = ramp_per_block
+        self._stream = None
+
+    def start(self):
+        self._stream = sd.OutputStream(
+            samplerate=self.sample_rate,
+            channels=1,
+            callback=self._callback,
+        )
+        self._stream.start()
+
+    def stop(self):
+        if self._stream is not None:
+            self._stream.stop()
+            self._stream.close()
+            self._stream = None
+
+    def set_chord(self, semitones):
+        from synth import note_frequency
+
+        freqs = []
+        if semitones:
+            freqs = [note_frequency(s) for s in semitones]
+        with self._lock:
+            self._target_freqs = freqs
+
+    def set_volume(self, v):
+        with self._lock:
+            self._target_volume = float(v)
+
+    def _callback(self, outdata, frames, time_info, status):
+        with self._lock:
+            target_freqs = list(self._target_freqs)
+            target_volume = self._target_volume
+
+        # ¿cambió el acorde? -> iniciar crossfade: el actual pasa a saliente
+        if target_freqs != self._cur_freqs:
+            self._out_freqs = self._cur_freqs
+            self._out_phases = self._phases
+            self._out_weight = 1.0
+            self._cur_freqs = target_freqs
+            self._phases = [0.0] * len(target_freqs)
+
+        block, self._phases, self._gain = render_block_v2(
+            self._cur_freqs,
+            self._phases,
+            self._gain,
+            target_volume,
+            frames,
+            self.sample_rate,
+            ramp_per_block=self._ramp_per_block,
+            out_freqs=self._out_freqs,
+            out_phases=self._out_phases,
+            out_weight=self._out_weight,
+        )
+
+        # decae el crossfade
+        if self._out_weight > 0.0:
+            self._out_weight = max(0.0, self._out_weight - self._crossfade_decay)
+            if self._out_weight == 0.0:
+                self._out_freqs = []
+                self._out_phases = []
+
+        outdata[:, 0] = block
